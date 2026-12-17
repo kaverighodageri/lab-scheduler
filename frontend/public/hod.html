@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HOD Dashboard — Lab &amp; Exam Scheduler</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>Lab Scheduler</h2>
+        <span class="role-pill">HOD</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="HOD Navigation">
+        <div class="nav-group-label">Review &amp; Approval</div>
+        <button class="nav-item active" data-section="sec-hod-lab">Lab Timetable</button>
+        <button class="nav-item" data-section="sec-hod-exam">Practical Exam Review</button>
+        <button class="nav-item" data-section="sec-hod-util">Lab Utilization</button>
+        <button class="nav-item" data-section="sec-hod-usage">Lab Usage Plans</button>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Lab Timetable</h1>
+        </div>
+        <div class="topbar-user">
+          <span id="user-display" class="user-chip">Loading...</span>
+          <button id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. Lab Timetable Review & Approve -->
+        <section id="sec-hod-lab" class="panel-section">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Version
+                  <select id="hod-lab-version">
+                    <option value="draft">Draft (Pending Approval)</option>
+                    <option value="approved">Approved (Published)</option>
+                  </select>
+                </label>
+                <label>Batch
+                  <select id="hod-lab-filter-batch"><option value="">All Batches</option></select>
+                </label>
+                <label>Faculty
+                  <select id="hod-lab-filter-faculty"><option value="">All Faculty</option></select>
+                </label>
+                <label>Lab
+                  <select id="hod-lab-filter-lab"><option value="">All Labs</option></select>
+                </label>
+              </div>
+              <div class="btn-row">
+                <button id="hod-lab-refresh" class="btn btn-outline btn-sm">Refresh</button>
+                <button id="hod-lab-approve" class="btn btn-success btn-sm hidden">Approve Draft</button>
+              </div>
+            </div>
+            <div id="hod-lab-meta" class="meta-bar"></div>
+            <div id="hod-lab-grid"></div>
+          </div>
+        </section>
+
+        <!-- 2. Practical Exam Schedule Review & Approve -->
+        <section id="sec-hod-exam" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Version
+                  <select id="hod-exam-version">
+                    <option value="draft">Draft (Pending Approval)</option>
+                    <option value="approved">Approved (Published)</option>
+                  </select>
+                </label>
+                <label>Batch
+                  <select id="hod-exam-filter-batch"><option value="">All Batches</option></select>
+                </label>
+                <label>Examiner
+                  <select id="hod-exam-filter-faculty"><option value="">All Examiners</option></select>
+                </label>
+                <label>Lab
+                  <select id="hod-exam-filter-lab"><option value="">All Labs</option></select>
+                </label>
+              </div>
+              <div class="btn-row">
+                <button id="hod-exam-refresh" class="btn btn-outline btn-sm">Refresh</button>
+                <button id="hod-exam-approve" class="btn btn-success btn-sm hidden">Approve Draft</button>
+              </div>
+            </div>
+            <div id="hod-exam-meta" class="meta-bar"></div>
+            <div id="hod-exam-table"></div>
+          </div>
+        </section>
+
+        <!-- 3. Lab Utilization -->
+        <section id="sec-hod-util" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Schedule Type
+                  <select id="hod-util-type">
+                    <option value="LAB">Lab Timetable</option>
+                    <option value="EXAM">Exam Timetable</option>
+                  </select>
+                </label>
+                <label>Version
+                  <select id="hod-util-version">
+                    <option value="approved">Approved</option>
+                    <option value="draft">Draft</option>
+                  </select>
+                </label>
+              </div>
+              <button id="hod-util-refresh" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="hod-util-container"></div>
+          </div>
+        </section>
+
+        <!-- 4. Lab Usage Plans (Any Lab) -->
+        <section id="sec-hod-usage" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Select Laboratory
+                  <select id="hod-usage-lab"></select>
+                </label>
+              </div>
+              <button id="hod-usage-refresh" class="btn btn-outline btn-sm">View Usage Plan</button>
+            </div>
+            <div id="hod-usage-container"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="confirm-title">Confirm Approval</h3>
+      <p id="confirm-message"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel" class="btn btn-outline">Cancel</button>
+        <button id="confirm-ok" class="btn btn-success">Approve &amp; Publish</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/timetableRenderer.js"></script>
+  <script src="/js/hod.js"></script>
+</body>
+</html>

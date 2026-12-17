@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — Lab &amp; Exam Scheduler</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>Lab Scheduler</h2>
+        <span class="role-pill">Student</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Student Navigation">
+        <div class="nav-group-label">My Batch Schedules</div>
+        <button class="nav-item active" data-section="sec-stu-lab">My Lab Timetable</button>
+        <button class="nav-item" data-section="sec-stu-exam">My Exam Timetable</button>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">My Lab Timetable</h1>
+        </div>
+        <div class="topbar-user">
+          <span id="user-display" class="user-chip">Loading...</span>
+          <button id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. My Lab Timetable (Own Batch Only) -->
+        <section id="sec-stu-lab" class="panel-section">
+          <div class="card">
+            <div class="toolbar">
+              <h3>My Batch Lab Timetable</h3>
+              <button id="stu-lab-refresh" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="stu-lab-meta" class="meta-bar"></div>
+            <div id="stu-lab-grid"></div>
+          </div>
+        </section>
+
+        <!-- 2. My Exam Timetable (Own Batch Only) -->
+        <section id="sec-stu-exam" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <h3>My Batch Practical Exam Timetable</h3>
+              <button id="stu-exam-refresh" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="stu-exam-meta" class="meta-bar"></div>
+            <div id="stu-exam-table"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/timetableRenderer.js"></script>
+  <script src="/js/student.js"></script>
+</body>
+</html>

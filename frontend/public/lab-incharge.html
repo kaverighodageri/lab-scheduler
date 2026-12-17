@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab In-charge Dashboard — Lab &amp; Exam Scheduler</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>Lab Scheduler</h2>
+        <span class="role-pill">Lab In-charge</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Lab In-charge Navigation">
+        <div class="nav-group-label">Lab Management</div>
+        <button class="nav-item active" data-section="sec-li-mylabs">My Labs (Usage Plan)</button>
+        <div class="nav-group-label">My Faculty Schedule</div>
+        <button class="nav-item" data-section="sec-li-duties">My Duties</button>
+        <button class="nav-item" data-section="sec-li-avail">Exam Availability</button>
+        <div class="nav-group-label">Published Timetables</div>
+        <button class="nav-item" data-section="sec-li-lab">Lab Timetable</button>
+        <button class="nav-item" data-section="sec-li-exam">Exam Timetable</button>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">My Labs (Usage Plan)</h1>
+        </div>
+        <div class="topbar-user">
+          <span id="user-display" class="user-chip">Loading...</span>
+          <button id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. My Labs Usage Plan (Read-only) -->
+        <section id="sec-li-mylabs" class="panel-section">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>My Assigned Lab
+                  <select id="li-lab-select"></select>
+                </label>
+              </div>
+              <button id="li-lab-usage-refresh" class="btn btn-outline btn-sm">Refresh Plan</button>
+            </div>
+            <div id="li-lab-usage-container"></div>
+          </div>
+        </section>
+
+        <!-- 2. My Duties -->
+        <section id="sec-li-duties" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <h3>My Approved Lab Duties</h3>
+              <button id="li-duties-refresh" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="li-lab-duties-meta" class="meta-bar"></div>
+            <div id="li-lab-duties-grid"></div>
+          </div>
+
+          <div class="card">
+            <h3>My Approved Practical Exam Duties</h3>
+            <div id="li-exam-duties-meta" class="meta-bar"></div>
+            <div id="li-exam-duties-table"></div>
+          </div>
+        </section>
+
+        <!-- 3. Exam Availability -->
+        <section id="sec-li-avail" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div>
+                <h3>Practical Exam Availability</h3>
+                <p id="li-avail-period" class="muted"></p>
+              </div>
+              <button id="li-avail-save" class="btn btn-primary btn-sm">Save Availability</button>
+            </div>
+            <div id="li-avail-banner" class="alert alert-warning hidden">Availability entry is closed</div>
+            <div id="li-avail-grid"></div>
+          </div>
+        </section>
+
+        <!-- 4. Approved Lab Timetable -->
+        <section id="sec-li-lab" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Batch
+                  <select id="li-lab-filter-batch"><option value="">All Batches</option></select>
+                </label>
+                <label>Faculty
+                  <select id="li-lab-filter-faculty"><option value="">All Faculty</option></select>
+                </label>
+                <label>Lab
+                  <select id="li-lab-filter-lab"><option value="">All Labs</option></select>
+                </label>
+              </div>
+              <button id="li-lab-refresh" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="li-lab-meta" class="meta-bar"></div>
+            <div id="li-lab-grid"></div>
+          </div>
+        </section>
+
+        <!-- 5. Approved Exam Timetable -->
+        <section id="sec-li-exam" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Batch
+                  <select id="li-exam-filter-batch"><option value="">All Batches</option></select>
+                </label>
+                <label>Examiner
+                  <select id="li-exam-filter-faculty"><option value="">All Examiners</option></select>
+                </label>
+                <label>Lab
+                  <select id="li-exam-filter-lab"><option value="">All Labs</option></select>
+                </label>
+              </div>
+              <button id="li-exam-refresh" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="li-exam-meta" class="meta-bar"></div>
+            <div id="li-exam-table"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/timetableRenderer.js"></script>
+  <script src="/js/labIncharge.js"></script>
+</body>
+</html>

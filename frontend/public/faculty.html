@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Dashboard — Lab &amp; Exam Scheduler</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>Lab Scheduler</h2>
+        <span class="role-pill">Faculty</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Faculty Navigation">
+        <div class="nav-group-label">My Schedule</div>
+        <button class="nav-item active" data-section="sec-fac-duties">My Duties</button>
+        <button class="nav-item" data-section="sec-fac-avail">Exam Availability</button>
+        <div class="nav-group-label">Published Timetables</div>
+        <button class="nav-item" data-section="sec-fac-lab">Lab Timetable</button>
+        <button class="nav-item" data-section="sec-fac-exam">Exam Timetable</button>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">My Duties</h1>
+        </div>
+        <div class="topbar-user">
+          <span id="user-display" class="user-chip">Loading...</span>
+          <button id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. My Duties -->
+        <section id="sec-fac-duties" class="panel-section">
+          <div class="card">
+            <div class="toolbar">
+              <h3>My Approved Lab Duties</h3>
+              <button id="fac-duties-refresh" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="fac-lab-duties-meta" class="meta-bar"></div>
+            <div id="fac-lab-duties-grid"></div>
+          </div>
+
+          <div class="card">
+            <h3>My Approved Practical Exam Duties</h3>
+            <div id="fac-exam-duties-meta" class="meta-bar"></div>
+            <div id="fac-exam-duties-table"></div>
+          </div>
+        </section>
+
+        <!-- 2. Exam Availability -->
+        <section id="sec-fac-avail" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div>
+                <h3>Practical Exam Availability</h3>
+                <p id="fac-avail-period" class="muted"></p>
+              </div>
+              <button id="fac-avail-save" class="btn btn-primary btn-sm">Save Availability</button>
+            </div>
+            <div id="fac-avail-banner" class="alert alert-warning hidden">Availability entry is closed</div>
+            <div id="fac-avail-grid"></div>
+          </div>
+        </section>
+
+        <!-- 3. Approved Lab Timetable -->
+        <section id="sec-fac-lab" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Batch
+                  <select id="fac-lab-filter-batch"><option value="">All Batches</option></select>
+                </label>
+                <label>Faculty
+                  <select id="fac-lab-filter-faculty"><option value="">All Faculty</option></select>
+                </label>
+                <label>Lab
+                  <select id="fac-lab-filter-lab"><option value="">All Labs</option></select>
+                </label>
+              </div>
+              <button id="fac-lab-refresh" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="fac-lab-meta" class="meta-bar"></div>
+            <div id="fac-lab-grid"></div>
+          </div>
+        </section>
+
+        <!-- 4. Approved Exam Timetable -->
+        <section id="sec-fac-exam" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Batch
+                  <select id="fac-exam-filter-batch"><option value="">All Batches</option></select>
+                </label>
+                <label>Examiner
+                  <select id="fac-exam-filter-faculty"><option value="">All Examiners</option></select>
+                </label>
+                <label>Lab
+                  <select id="fac-exam-filter-lab"><option value="">All Labs</option></select>
+                </label>
+              </div>
+              <button id="fac-exam-refresh" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="fac-exam-meta" class="meta-bar"></div>
+            <div id="fac-exam-table"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/timetableRenderer.js"></script>
+  <script src="/js/faculty.js"></script>
+</body>
+</html>

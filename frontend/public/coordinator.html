@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coordinator Dashboard — Lab &amp; Exam Scheduler</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>Lab Scheduler</h2>
+        <span class="role-pill">Coordinator</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Coordinator Navigation">
+        <div class="nav-group-label">Scheduling</div>
+        <button class="nav-item active" data-section="sec-generate">Generate &amp; Regenerate</button>
+        <button class="nav-item" data-section="sec-lab-tt">Lab Timetable</button>
+        <button class="nav-item" data-section="sec-exam-tt">Exam Timetable</button>
+        <button class="nav-item" data-section="sec-utilization">Utilization &amp; Lab Plans</button>
+
+        <div class="nav-group-label">Availability &amp; Exam Window</div>
+        <button class="nav-item" data-section="sec-lab-avail">Faculty Lab Availability</button>
+        <button class="nav-item" data-section="sec-exam-settings">Exam Period &amp; Window</button>
+
+        <div class="nav-group-label">Master Data &amp; Priorities</div>
+        <button class="nav-item" data-section="sec-priorities">Sessions, Exams &amp; Priorities</button>
+        <button class="nav-item" data-section="sec-mappings">Faculty–Subject Mapping</button>
+        <button class="nav-item" data-section="sec-faculty">Faculty</button>
+        <button class="nav-item" data-section="sec-labs">Labs</button>
+        <button class="nav-item" data-section="sec-batches">Batches</button>
+        <button class="nav-item" data-section="sec-subjects">Subjects</button>
+        <button class="nav-item" data-section="sec-users">User Accounts</button>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Generate &amp; Regenerate Timetables</h1>
+        </div>
+        <div class="topbar-user">
+          <span id="user-display" class="user-chip">Loading...</span>
+          <button id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. Generate & Regenerate -->
+        <section id="sec-generate" class="panel-section">
+          <div class="grid-2">
+            <div class="card">
+              <h3>Weekly Lab Timetable</h3>
+              <p class="muted">Runs E2 priority validation and E1 constraint satisfaction to build a clash-free weekly lab timetable.</p>
+              <p class="note-box">Regenerating creates a new <strong>DRAFT</strong>. Any currently published <strong>APPROVED</strong> timetable remains visible to Faculty and Students until the HOD approves the new draft.</p>
+              <button id="btn-gen-lab" class="btn btn-primary">Generate / Regenerate Lab Timetable</button>
+            </div>
+
+            <div class="card">
+              <h3>Practical Exam Timetable</h3>
+              <p class="muted">Schedules all practical exams within the configured exam period while avoiding clashes with weekly lab schedules and checking faculty exam availability.</p>
+              <p class="note-box">Generating the exam timetable automatically sets the exam availability window to <strong>CLOSED</strong> and saves a new <strong>DRAFT</strong>.</p>
+              <button id="btn-gen-exam" class="btn btn-primary">Generate / Regenerate Exam Timetable</button>
+            </div>
+          </div>
+
+          <div id="gen-status-card" class="card hidden">
+            <h3>Generation Result</h3>
+            <div id="gen-status-body"></div>
+          </div>
+        </section>
+
+        <!-- 2. Lab Timetable View -->
+        <section id="sec-lab-tt" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Version
+                  <select id="coord-lab-version">
+                    <option value="draft">Current Draft</option>
+                    <option value="approved">Published Approved</option>
+                  </select>
+                </label>
+                <label>Batch
+                  <select id="coord-lab-filter-batch"><option value="">All Batches</option></select>
+                </label>
+                <label>Faculty
+                  <select id="coord-lab-filter-faculty"><option value="">All Faculty</option></select>
+                </label>
+                <label>Lab
+                  <select id="coord-lab-filter-lab"><option value="">All Labs</option></select>
+                </label>
+              </div>
+              <button id="coord-lab-refresh" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="coord-lab-meta" class="meta-bar"></div>
+            <div id="coord-lab-grid"></div>
+          </div>
+        </section>
+
+        <!-- 3. Exam Timetable View -->
+        <section id="sec-exam-tt" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Version
+                  <select id="coord-exam-version">
+                    <option value="draft">Current Draft</option>
+                    <option value="approved">Published Approved</option>
+                  </select>
+                </label>
+                <label>Batch
+                  <select id="coord-exam-filter-batch"><option value="">All Batches</option></select>
+                </label>
+                <label>Examiner
+                  <select id="coord-exam-filter-faculty"><option value="">All Examiners</option></select>
+                </label>
+                <label>Lab
+                  <select id="coord-exam-filter-lab"><option value="">All Labs</option></select>
+                </label>
+              </div>
+              <button id="coord-exam-refresh" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="coord-exam-meta" class="meta-bar"></div>
+            <div id="coord-exam-table"></div>
+          </div>
+        </section>
+
+        <!-- 4. Utilization & Lab Usage Plans -->
+        <section id="sec-utilization" class="panel-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Schedule Type
+                  <select id="util-type">
+                    <option value="LAB">Lab Timetable</option>
+                    <option value="EXAM">Exam Timetable</option>
+                  </select>
+                </label>
+                <label>Version
+                  <select id="util-version">
+                    <option value="approved">Approved</option>
+                    <option value="draft">Draft</option>
+                  </select>
+                </label>
+              </div>
+              <button id="util-refresh" class="btn btn-outline btn-sm">Load Report</button>
+            </div>
+            <div id="util-container"></div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Inspect Lab Usage Plan (Approved Schedules)
+                  <select id="coord-usage-lab"></select>
+                </label>
+              </div>
+              <button id="coord-usage-load" class="btn btn-outline btn-sm">View Lab Plan</button>
+            </div>
+            <div id="coord-usage-container"></div>
+          </div>
+        </section>
+
+        <!-- 5. Weekly Lab Availability -->
+        <section id="sec-lab-avail" class="panel-section hidden">
+          <div class="card">
+            <h3>Faculty Weekly Lab Availability</h3>
+            <p class="muted">Only the Coordinator maintains weekly faculty availability for lab timetables.</p>
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Faculty Member
+                  <select id="lab-avail-faculty"></select>
+                </label>
+              </div>
+              <div class="toolbar-group">
+                <button id="lab-avail-select-all" type="button" class="btn btn-outline btn-sm">Select All</button>
+                <button id="lab-avail-clear-all" type="button" class="btn btn-outline btn-sm">Clear All</button>
+                <button id="lab-avail-save" type="button" class="btn btn-primary btn-sm">Save Availability</button>
+              </div>
+            </div>
+            <div id="lab-avail-grid"></div>
+          </div>
+        </section>
+
+        <!-- 6. Exam Period & Availability Window -->
+        <section id="sec-exam-settings" class="panel-section hidden">
+          <div class="card">
+            <h3>Exam Period &amp; Availability Window</h3>
+            <form id="settings-form" class="form-inline">
+              <div class="form-group">
+                <label for="set-start-date">Exam Start Date</label>
+                <input type="date" id="set-start-date" required>
+              </div>
+              <div class="form-group">
+                <label for="set-end-date">Exam End Date</label>
+                <input type="date" id="set-end-date" required>
+              </div>
+              <div class="form-group">
+                <label for="set-avail-status">Availability Window</label>
+                <select id="set-avail-status">
+                  <option value="OPEN">OPEN</option>
+                  <option value="CLOSED">CLOSED</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <h3>Submitted Faculty Exam Availability Overview</h3>
+              <button id="exam-avail-overview-refresh" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div id="exam-avail-overview"></div>
+          </div>
+        </section>
+
+        <!-- 7. Lab Sessions, Exams & Priorities -->
+        <section id="sec-priorities" class="panel-section hidden">
+          <div class="grid-2">
+            <div class="card">
+              <h3 id="ls-form-title">Add Lab Session</h3>
+              <form id="ls-form" class="stack">
+                <input type="hidden" id="ls-id">
+                <div class="form-group">
+                  <label for="ls-subject">Subject</label>
+                  <select id="ls-subject" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="ls-batch">Batch</label>
+                  <select id="ls-batch" required></select>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="ls-spw">Sessions / Week</label>
+                    <input type="number" id="ls-spw" min="1" max="10" value="1" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="ls-priority">Priority (1 = Highest)</label>
+                    <input type="number" id="ls-priority" min="1" required>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button type="submit" class="btn btn-primary">Save Lab Session</button>
+                  <button type="button" id="ls-cancel" class="btn btn-outline hidden">Cancel</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 id="ex-form-title">Add Practical Exam</h3>
+              <form id="ex-form" class="stack">
+                <input type="hidden" id="ex-id">
+                <div class="form-group">
+                  <label for="ex-subject">Subject</label>
+                  <select id="ex-subject" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="ex-batch">Batch</label>
+                  <select id="ex-batch" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="ex-priority">Priority (1 = Highest)</label>
+                  <input type="number" id="ex-priority" min="1" required>
+                </div>
+                <div class="btn-row">
+                  <button type="submit" class="btn btn-primary">Save Exam</button>
+                  <button type="button" id="ex-cancel" class="btn btn-outline hidden">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Lab Sessions (Sorted by Priority)</h3>
+            <div id="ls-table"></div>
+          </div>
+
+          <div class="card">
+            <h3>Practical Exams (Sorted by Priority)</h3>
+            <div id="ex-table"></div>
+          </div>
+        </section>
+
+        <!-- 8. Faculty-Subject Mapping -->
+        <section id="sec-mappings" class="panel-section hidden">
+          <div class="card">
+            <h3>Assign Eligible Subjects to Faculty</h3>
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <label>Faculty Member
+                  <select id="map-faculty"></select>
+                </label>
+              </div>
+              <button id="map-save" class="btn btn-primary btn-sm">Save Subject Mappings</button>
+            </div>
+            <div id="map-checkboxes" class="checkbox-grid"></div>
+          </div>
+          <div class="card">
+            <h3>All Faculty–Subject Mappings</h3>
+            <div id="map-table"></div>
+          </div>
+        </section>
+
+        <!-- 9. Faculty CRUD -->
+        <section id="sec-faculty" class="panel-section hidden">
+          <div class="card">
+            <h3 id="fac-form-title">Add Faculty</h3>
+            <form id="fac-form" class="form-inline">
+              <input type="hidden" id="fac-id">
+              <div class="form-group">
+                <label for="fac-name">Name</label>
+                <input type="text" id="fac-name" required>
+              </div>
+              <div class="form-group">
+                <label for="fac-email">Email</label>
+                <input type="email" id="fac-email" required>
+              </div>
+              <div class="form-group">
+                <label for="fac-dept">Department</label>
+                <input type="text" id="fac-dept" value="Computer Science" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" id="fac-cancel" class="btn btn-outline hidden">Cancel</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Faculty List</h3>
+            <div id="fac-table"></div>
+          </div>
+        </section>
+
+        <!-- 10. Labs CRUD -->
+        <section id="sec-labs" class="panel-section hidden">
+          <div class="card">
+            <h3 id="lab-form-title">Add Lab</h3>
+            <form id="lab-form" class="form-inline">
+              <input type="hidden" id="lab-id">
+              <div class="form-group">
+                <label for="lab-name">Lab Name</label>
+                <input type="text" id="lab-name" required>
+              </div>
+              <div class="form-group">
+                <label for="lab-capacity">Capacity</label>
+                <input type="number" id="lab-capacity" min="1" max="500" required>
+              </div>
+              <div class="form-group">
+                <label for="lab-incharge">Lab In-charge</label>
+                <select id="lab-incharge"><option value="">-- None --</option></select>
+              </div>
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" id="lab-cancel" class="btn btn-outline hidden">Cancel</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Laboratories</h3>
+            <div id="lab-table"></div>
+          </div>
+        </section>
+
+        <!-- 11. Batches CRUD -->
+        <section id="sec-batches" class="panel-section hidden">
+          <div class="card">
+            <h3 id="batch-form-title">Add Batch</h3>
+            <form id="batch-form" class="form-inline">
+              <input type="hidden" id="batch-id">
+              <div class="form-group">
+                <label for="batch-name">Batch Name</label>
+                <input type="text" id="batch-name" required>
+              </div>
+              <div class="form-group">
+                <label for="batch-strength">Strength</label>
+                <input type="number" id="batch-strength" min="1" max="500" required>
+              </div>
+              <div class="form-group">
+                <label for="batch-year">Year</label>
+                <input type="number" id="batch-year" min="1" max="6" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" id="batch-cancel" class="btn btn-outline hidden">Cancel</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Student Batches</h3>
+            <div id="batch-table"></div>
+          </div>
+        </section>
+
+        <!-- 12. Subjects CRUD -->
+        <section id="sec-subjects" class="panel-section hidden">
+          <div class="card">
+            <h3 id="subj-form-title">Add Subject</h3>
+            <form id="subj-form" class="form-inline">
+              <input type="hidden" id="subj-id">
+              <div class="form-group">
+                <label for="subj-code">Subject Code</label>
+                <input type="text" id="subj-code" required>
+              </div>
+              <div class="form-group">
+                <label for="subj-name">Subject Name</label>
+                <input type="text" id="subj-name" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" id="subj-cancel" class="btn btn-outline hidden">Cancel</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Lab Subjects</h3>
+            <div id="subj-table"></div>
+          </div>
+        </section>
+
+        <!-- 13. Users CRUD (Faculty / Lab In-charge / Student only) -->
+        <section id="sec-users" class="panel-section hidden">
+          <div class="card">
+            <h3 id="user-form-title">Create User Account</h3>
+            <p class="muted">Coordinator can create, edit, reset passwords, and delete Faculty, Lab In-charge, and Student accounts only.</p>
+            <form id="user-form" class="form-inline">
+              <input type="hidden" id="user-id">
+              <div class="form-group">
+                <label for="user-name">Full Name</label>
+                <input type="text" id="user-name" required>
+              </div>
+              <div class="form-group">
+                <label for="user-email">Email</label>
+                <input type="email" id="user-email" required>
+              </div>
+              <div class="form-group">
+                <label for="user-password">Password <small id="user-pw-hint" class="muted"></small></label>
+                <input type="password" id="user-password" minlength="6">
+              </div>
+              <div class="form-group">
+                <label for="user-role">Role</label>
+                <select id="user-role" required>
+                  <option value="FACULTY">FACULTY</option>
+                  <option value="LAB_INCHARGE">LAB_INCHARGE</option>
+                  <option value="STUDENT">STUDENT</option>
+                </select>
+              </div>
+              <div class="form-group" id="user-faculty-wrap">
+                <label for="user-faculty-id">Linked Faculty</label>
+                <select id="user-faculty-id"><option value="">-- Select Faculty --</option></select>
+              </div>
+              <div class="form-group hidden" id="user-batch-wrap">
+                <label for="user-batch-id">Linked Batch</label>
+                <select id="user-batch-id"><option value="">-- Select Batch --</option></select>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Account</button>
+              <button type="button" id="user-cancel" class="btn btn-outline hidden">Cancel</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Managed User Accounts</h3>
+            <div id="user-table"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="confirm-title">Confirm Action</h3>
+      <p id="confirm-message"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel" class="btn btn-outline">Cancel</button>
+        <button id="confirm-ok" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/timetableRenderer.js"></script>
+  <script src="/js/coordinator.js"></script>
+</body>
+</html>

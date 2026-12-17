@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Smart Lab &amp; Exam Scheduler</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <div class="login-header">
+      <div class="brand-badge">Department Scheduler</div>
+      <h1>Lab &amp; Practical Exam Timetable System</h1>
+      <p class="muted">Sign in with your department credentials to access your role dashboard.</p>
+    </div>
+
+    <form id="login-form" class="stack" novalidate>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="name@college.edu" required autocomplete="email">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+      </div>
+
+      <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+
+      <button type="submit" id="login-btn" class="btn btn-primary btn-block">Sign In</button>
+    </form>
+  </main>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "smart-lab-exam-scheduler-frontend",
+  "version": "1.0.0",
+  "description": "Frontend static server and API proxy for Smart Lab & Practical Exam Scheduler",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
